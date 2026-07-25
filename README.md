@@ -21,6 +21,7 @@ graph TD;
         check_symptoms(check_symptoms)
         escalate(escalate)
         assess_risk(assess_risk)
+        human_handoff(human_handoff)
         reassure(reassure)
         summarize(summarize)
         __end__([<p>__end__</p>]):::last
@@ -30,6 +31,8 @@ graph TD;
         assess_risk -.-> ask_followup;
         assess_risk -.-> escalate;
         assess_risk -.-> reassure;
+        assess_risk -.-> human_handoff;
+        human_handoff --> summarize;
         check_symptoms --> assess_risk;
         escalate --> summarize;
         greet --> __end__;
