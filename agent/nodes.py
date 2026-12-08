@@ -12,7 +12,7 @@ import requests
 load_dotenv()
 
 # Create an LLM isntance
-llm = ChatAnthropic(model="claude-sonnet-4-5-20250929")
+llm = ChatAnthropic(model="claude-sonnet-5-5")
 
 # Set the system prompt
 SYSTEM_PROMPT = """
@@ -49,14 +49,12 @@ def ask_followup(state: AgentState):
             ),
         ]
     )
-    
-    
 
     return {
         "retrieved_chunks": retrieved,
         "messages": [response],
         "outcome": "followup",
-        "followup_count": state.get("followup_count", 0) + 1
+        "followup_count": state.get("followup_count", 0) + 1,
     }
 
 
@@ -119,19 +117,21 @@ def route_severity(state: AgentState):
     # Mild symptom, low risk → routine follow-up
     if state["red_flag"] == "none":
         return "reassure"
-    
+
     if state.get("followup_count", 0) >= MAX_FOLLOWUPS:
         return "human_handoff"
-    
+
     return "ask_followup"
+
 
 def human_handoff(state: AgentState):
     """Route to handoff the patient to their doctor/care team  due to inaccurate patient's responses"""
-    # Hand off patient to doctor/care team 
-    handoff_message = AIMessage("""I want to make sure you get the right guidance, and I'm not able to assess your symptoms accurately from our conversation.
-                                Please contact your care team so they can check on you.""")
+    # Hand off patient to doctor/care team
+    handoff_message = AIMessage(
+        """I want to make sure you get the right guidance, and I'm not able to assess your symptoms accurately from our conversation.
+                                Please contact your care team so they can check on you."""
+    )
     return {"messages": [handoff_message], "outcome": "human_handoff"}
-    
 
 
 # Escalate case
@@ -205,7 +205,7 @@ def initial_state(patient_id, first_message, followup_count=0):
         "retrieved_chunks": [],
         "summary": "",
         "messages": [first_message],
-        "followup_count": followup_count
+        "followup_count": followup_count,
     }
 
 
