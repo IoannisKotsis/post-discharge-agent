@@ -92,7 +92,7 @@ def check_symptoms(state: AgentState):
 
     severity_levels = ["none", "advice", "urgent", "emergency"]
     symptoms_severity = "".join(
-        c for c in (response.content).strip().lower() if c.isalpha()
+        c for c in (response.text).strip().lower() if c.isalpha()
     )
     if symptoms_severity not in severity_levels:
         symptoms_severity = "advice"
@@ -265,16 +265,14 @@ Write in third person, with clinical style (e.g. the patient reported) and neutr
 
 def summarize(state: AgentState):
     """Generate a clinical summary of the conversation and store it via the readmission API."""
-    conversation = "\n".join(
-        f"{type(m).__name__}: {m.content}" for m in state["messages"]
-    )
+    conversation = "\n".join(f"{type(m).__name__}: {m.text}" for m in state["messages"])
     response = llm.invoke(
         [
             SystemMessage(SUMMARY_PROMPT),
             HumanMessage(f"Here is the conversation to summarize:\n\n{conversation}"),
         ]
     )
-    summary = response.content
+    summary = response.text
 
     patient_id = state["patient_id"]
     outcome = state["outcome"]

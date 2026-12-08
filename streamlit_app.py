@@ -35,7 +35,7 @@ if "closed" not in st.session_state:
 
 if "outcome" not in st.session_state:
     st.session_state["outcome"] = None
-    
+
 if "followup_count" not in st.session_state:
     st.session_state["followup_count"] = 0
 
@@ -52,12 +52,16 @@ if not st.session_state["closed"]:
         st.session_state["messages"].append({"role": "user", "content": prompt})
 
         with st.spinner("Checking your symptoms..."):
-            result = app.invoke(initial_state(17, HumanMessage(prompt), st.session_state["followup_count"]))
-            
+            result = app.invoke(
+                initial_state(
+                    17, HumanMessage(prompt), st.session_state["followup_count"]
+                )
+            )
+
         st.session_state["followup_count"] = result["followup_count"]
 
         st.session_state["messages"].append(
-            {"role": "assistant", "content": result["messages"][-1].content}
+            {"role": "assistant", "content": result["messages"][-1].text}
         )
         if result["outcome"] != "followup":
             st.session_state["closed"] = True
